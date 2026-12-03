@@ -486,7 +486,7 @@ def tc_relative_reward(tuning_curves, reward_one_pos, reward_two_pos, bins, prop
 def bayesian_decoding(tuning_curves, Q, bins, time_step):
     """ 
     Decode the animals location given tuning curves and binned spiking in time using Bayes Theorem.
-    Translated from David Redish's MATLAB code.
+    Translated from David Redish's MATLAB code that Brian Sweis gave me.
     Args:
         tuning_curves : numpy.darray
             must be cells x spatial bin
@@ -511,7 +511,8 @@ def bayesian_decoding(tuning_curves, Q, bins, time_step):
 
     pxs = np.full((num_tbins, num_bins), np.nan)
     for bin in np.arange(num_bins): ## for each spatial bin
-        tempProd = np.nansum(np.log(np.matlib.repmat(tuning_curves[:, bin:bin+1], 1, num_tbins)**Q), axis=0) # for all time bins, get collective vote of population
+        tempProd = np.nansum(np.log(np.matlib.repmat(tuning_curves[:, bin:bin+1], 1, num_tbins)**Q), axis=0) ## for all time bins, get collective vote of population
+        ## np.matlib.repmat repeats the tuning curve activity for each cell at that spatial bin by the number of time bins you have
         tempSum = np.exp(-time_step * np.nansum(tuning_curves[:, bin]))
         pxs[:, bin] = np.exp(tempProd) * tempSum * Px
 
