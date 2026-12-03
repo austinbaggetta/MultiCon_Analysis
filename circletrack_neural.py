@@ -10,7 +10,7 @@ import dask.array as da
 from os.path import isdir
 from os.path import join as pjoin
 from dask.diagnostics import ProgressBar
-from scipy.ndimage import gaussian_filter, label
+from scipy.ndimage import gaussian_filter1d, label
 from skimage.filters import threshold_otsu
 from scipy.stats import pearsonr, zscore, spearmanr
 from scipy.ndimage import convolve, center_of_mass
@@ -136,6 +136,16 @@ def moving_average_xarray(data, ksize=8):
     vectorize=True,
     keep_attrs=True,
     kwargs={'v': np.ones(ksize)/ksize, 'mode': 'same'}).rename(f'{data.name}_smoothed')
+
+def smooth_timeseries_xarray(data, sigma=2):
+    return xr.apply_ufunc(
+    gaussian_filter1d,
+    data,
+    input_core_dims=[['unit_id', 'frame']],
+    output_core_dims=[['unit_id', 'frame']],
+    vectorize=True,
+    keep_attrs=True,
+    kwargs={'sigma': sigma, 'axis': 1}).rename(f'{data.name}_smoothed')
 
 
 def cell_quantiles(cell_array, quantile, test, quantile_lower=None):
